@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robot Float</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--text:#202124;--muted:#5f6368;--accent:#1a73e8;--line:#dadce0;--note:#fff9c4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121317;--card:#26282d;--text:#e8eaed;--muted:#9aa0a6;--accent:#8ab4f8;--line:#3c4043;--note:#4a4520}}
+:root[data-theme="dark"]{--bg:#121317;--card:#26282d;--text:#e8eaed;--muted:#9aa0a6;--accent:#8ab4f8;--line:#3c4043;--note:#4a4520}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.page{padding:24px;max-width:520px}
+h1{font-size:22px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.5}
+#bot{position:fixed;left:12px;top:40%;width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);
+font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:grab;touch-action:none;z-index:30;
+animation:fly 2.4s ease-in-out infinite}
+#bot.drag{cursor:grabbing;animation:none}
+@keyframes fly{50%{transform:translateY(-7px)}}
+.panel{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:16px;
+box-shadow:0 8px 24px rgba(0,0,0,.3);padding:8px;display:none;max-width:calc(100vw - 24px)}
+.panel.open{display:block}
+#menu{min-width:200px}
+.item{display:flex;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;background:none;color:var(--text);
+font-size:16px;text-align:left;border-radius:10px;cursor:pointer;text-decoration:none}
+.item:hover{background:var(--bg)}
+.sub{width:290px;padding:14px}
+.sub h2{font-size:16px;margin:0 0 10px}
+.sub input,.sub textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+textarea{height:140px;resize:none;background:var(--note)!important}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:10px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;text-align:center;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+video{width:100%;border-radius:10px;background:#000;max-height:220px}
+#qrout{word-break:break-all;margin-top:8px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;color:var(--text);text-decoration:none;font-size:12px}
+.grid a:hover{background:var(--bg)}
+.grid span{font-size:26px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>🤖 Robot Float</h1>
+  <p>Geser robot ke mana saja, lalu ketuk untuk membuka menu: Google, Catatan, Scan QR, dan Buka Aplikasi.</p>
+</div>
+
+<button id="bot" aria-label="Menu robot">🤖</button>
+
+<div class="panel" id="menu">
+  <button class="item" data-open="google">🔍 Google</button>
+  <button class="item" data-open="note">📝 Catatan</button>
+  <button class="item" data-open="qr">📷 Scan QR</button>
+  <button class="item" data-open="apps">📱 Buka Aplikasi</button>
+</div>
+
+<div class="panel sub" id="google">
+  <h2>🔍 Google</h2>
+  <input id="q" type="search" placeholder="Cari di Google...">
+  <div class="row"><a class="btn" id="go" href="https://www.google.com" target="_blank" rel="noopener">Cari</a><button class="btn alt" data-close>Tutup</button></div>
+</div>
+
+<div class="panel sub" id="note">
+  <h2>📝 Catatan</h2>
+  <textarea id="txt" placeholder="Tulis catatan..."></textarea>
+  <div class="row"><button class="btn" id="save">Simpan</button><button class="btn alt" data-close>Tutup</button></div>
+</div>
+
+<div class="panel sub" id="qr">
+  <h2>📷 Scan QR</h2>
+  <video id="vid" playsinline muted></video>
+  <div id="qrout">Memulai kamera…</div>
+  <div class="row"><button class="btn alt" data-close>Tutup</button></div>
+</div>
+
+<div class="panel sub" id="apps">
+  <h2>📱 Buka Aplikasi</h2>
+  <div class="grid">
+    <a href="https://www.youtube.com" target="_blank" rel="noopener"><span>▶️</span>YouTube</a>
+    <a href="https://wa.me" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
+    <a href="https://maps.google.com" target="_blank" rel="noopener"><span>🗺️</span>Maps</a>
+    <a href="https://mail.google.com" target="_blank" rel="noopener"><span>✉️</span>Gmail</a>
+    <a href="https://www.instagram.com" target="_blank" rel="noopener"><span>📸</span>Instagram</a>
+    <a href="https://www.tiktok.com" target="_blank" rel="noopener"><span>🎵</span>TikTok</a>
+    <a href="https://www.facebook.com" target="_blank" rel="noopener"><span>👍</span>Facebook</a>
+    <a href="https://play.google.com" target="_blank" rel="noopener"><span>🛍️</span>Play Store</a>
+    <a href="https://drive.google.com" target="_blank" rel="noopener"><span>📁</span>Drive</a>
+  </div>
+  <div class="row"><button class="btn alt" data-close>Tutup</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), bot=$('#bot'), menu=$('#menu');
+const subs=['google','note','qr','apps'].map(id=>document.getElementById(id));
+let stream=null, scanning=false;
+
+function place(el){ // position panel next to the robot, kept inside screen
+  const b=bot.getBoundingClientRect();
+  el.style.visibility='hidden'; el.classList.add('open');
+  const w=el.offsetWidth,h=el.offsetHeight,W=innerWidth,H=innerHeight;
+  let x=b.right+10; if(x+w>W-8) x=Math.max(8,b.left-w-10);
+  if(x+w>W-8) x=Math.max(8,(W-w)/2);
+  let y=Math.min(Math.max(8,b.top),H-h-8);
+  el.style.left=x+'px'; el.style.top=y+'px'; el.style.visibility='';
+}
+function closeAll(){ menu.classList.remove('open'); subs.forEach(s=>s.classList.remove('open')); stopQR(); }
+
+// drag + tap
+let sx,sy,ox,oy,moved=false;
+bot.addEventListener('pointerdown',e=>{bot.setPointerCapture(e.pointerId);const r=bot.getBoundingClientRect();
+  sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;moved=false;bot.classList.add('drag');});
+bot.addEventListener('pointermove',e=>{if(!bot.classList.contains('drag'))return;
+  const dx=e.clientX-sx,dy=e.clientY-sy; if(Math.abs(dx)+Math.abs(dy)>8)moved=true;
+  if(moved){bot.style.left=Math.min(Math.max(0,ox+dx),innerWidth-60)+'px';bot.style.top=Math.min(Math.max(0,oy+dy),innerHeight-60)+'px';
+    if(menu.classList.contains('open'))place(menu);}});
+bot.addEventListener('pointerup',()=>{bot.classList.remove('drag');
+  if(!moved){ if(menu.classList.contains('open')||subs.some(s=>s.classList.contains('open'))) closeAll(); else place(menu);}});
+
+// menu
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.open; menu.classList.remove('open'); place(document.getElementById(id));
+  if(id==='qr') startQR(); if(id==='note') $('#txt').focus();});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
+
+// Google
+const q=$('#q'),go=$('#go');
+q.addEventListener('input',()=>{go.href=q.value.trim()?'https://www.google.com/search?q='+encodeURIComponent(q.value.trim()):'https://www.google.com';});
+
+// Notes
+try{$('#txt').value=localStorage.getItem('rf-note')||'';}catch(e){}
+$('#save').onclick=()=>{try{localStorage.setItem('rf-note',$('#txt').value);$('#save').textContent='Tersimpan ✓';}
+  catch(e){$('#save').textContent='Gagal menyimpan';} setTimeout(()=>$('#save').textContent='Simpan',1200);};
+
+// QR
+async function startQR(){
+  const out=$('#qrout'),vid=$('#vid');
+  if(!('BarcodeDetector' in window)){out.textContent='Browser ini belum mendukung scan QR. Coba Chrome di Android.';return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    vid.srcObject=stream; await vid.play(); out.textContent='Arahkan kamera ke kode QR…'; scanning=true;
+    const det=new BarcodeDetector({formats:['qr_code']});
+    (async function loop(){
+      if(!scanning)return;
+      try{const r=await det.detect(vid); if(r.length){const v=r[0].rawValue; scanning=false;
+        out.innerHTML=''; const t=document.createElement('div'); t.textContent=v; out.appendChild(t);
+        if(/^https?:\/\//i.test(v)){const a=document.createElement('a');a.href=v;a.target='_blank';a.rel='noopener';a.className='btn';a.textContent='Buka link';a.style.display='block';a.style.marginTop='8px';out.appendChild(a);}
+        stopQR(); return;}}catch(e){}
+      setTimeout(loop,250);
+    })();
+  }catch(e){out.textContent='Kamera tidak bisa diakses. Izinkan akses kamera di browser.';}
+}
+function stopQR(){scanning=false; if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+</script>
+</body>
+</html>
